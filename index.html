@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>Turma do Prato Feliz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Baloo 2','Comic Sans MS','Trebuchet MS',sans-serif;
+    background:linear-gradient(160deg,#fff3c4 0%,#ffd6e0 45%,#c9f2ff 100%);
+    min-height:100vh;color:#3b2a4a;overflow-x:hidden;
+  }
+  .bg-food{position:fixed;font-size:42px;opacity:.13;pointer-events:none;animation:flutua 9s ease-in-out infinite}
+  @keyframes flutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-25px) rotate(12deg)}}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:10px;flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:800;color:#e8505b;text-shadow:2px 2px 0 #fff}
+  .logo span{color:#2fa84f}
+  .hud{display:flex;gap:10px;align-items:center}
+  .pill{background:#fff;border-radius:30px;padding:6px 16px;font-weight:700;box-shadow:0 4px 0 #e2b9c8;font-size:18px}
+  .btn{
+    font-family:inherit;font-weight:800;font-size:20px;border:none;cursor:pointer;
+    border-radius:18px;padding:12px 26px;color:#fff;background:#2fa84f;
+    box-shadow:0 6px 0 #1d7a36;transition:transform .1s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1d7a36}
+  .btn.rosa{background:#e8505b;box-shadow:0 6px 0 #a8303a}
+  .btn.azul{background:#3d8bfd;box-shadow:0 6px 0 #2560b8}
+  .btn.cinza{background:#9a8fa8;box-shadow:0 6px 0 #6c6278;font-size:16px;padding:8px 16px}
+  .tela{display:none;max-width:960px;margin:0 auto;padding:10px 16px 40px;animation:entra .4s}
+  .tela.ativa{display:block}
+  @keyframes entra{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  .caixa{background:#fff;border-radius:28px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.08)}
+  h1{font-size:40px;line-height:1.1;color:#e8505b;text-align:center}
+  h2{font-size:30px;color:#3d8bfd;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;font-size:19px;margin:6px 0 16px}
+  .intro{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+  .balao{background:#fffbe6;border:4px solid #ffc93c;border-radius:24px;padding:14px 18px;font-size:20px;max-width:460px;position:relative}
+  .balao:before{content:'';position:absolute;left:-22px;top:40px;border:12px solid transparent;border-right-color:#ffc93c}
+  .mascote{width:170px;animation:pula 2s ease-in-out infinite}
+  @keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px}
+  .card-jogo{
+    border-radius:26px;padding:18px;text-align:center;cursor:pointer;color:#fff;
+    transition:transform .15s;position:relative;border:none;font-family:inherit;
+  }
+  .card-jogo:hover{transform:translateY(-6px) rotate(-1deg)}
+  .card-jogo .ic{font-size:64px}
+  .card-jogo h3{font-size:24px}
+  .card-jogo p{font-size:16px;opacity:.95}
+  .card-jogo .estr{font-size:26px;margin-top:6px;letter-spacing:3px}
+  .c1{background:linear-gradient(135deg,#ff8a5b,#e8505b);box-shadow:0 8px 0 #a8303a}
+  .c2{background:linear-gradient(135deg,#5bd47a,#2fa84f);box-shadow:0 8px 0 #1d7a36}
+  .c3{background:linear-gradient(135deg,#6fb0ff,#3d8bfd);box-shadow:0 8px 0 #2560b8}
+  .topo-jogo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  /* Chuva */
+  #canvasWrap{position:relative;display:grid;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.12);touch-action:none}
+  #canvasWrap>*{grid-area:1/1;min-width:0}
+  canvas{display:block;width:100%;align-self:start;background:linear-gradient(#bdeaff,#e9fbff 70%,#9be38f 70%,#6fcf6a)}
+  .sobre{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.92);text-align:center;padding:14px;gap:10px}
+  #btnComecar{display:block;width:100%;font-size:28px;padding:16px;margin:4px 0 16px}
+  .sobre{cursor:pointer}
+  .versao{text-align:center;font-size:14px;margin-top:16px}
+  @media(max-width:700px){
+    header{padding:8px 10px}.logo{font-size:21px}.pill{font-size:15px;padding:5px 11px}
+    .btn.cinza{font-size:14px;padding:6px 12px}.topo-jogo .hud{gap:6px}
+    .sobre h2{font-size:24px}.sobre .sub{font-size:16px;margin:0}.legenda{font-size:15px;gap:6px}
+    .tela{padding:6px 8px 30px}
+  }
+  .legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:18px}
+  .legenda div{background:#fff;padding:6px 14px;border-radius:16px}
+  /* Prato */
+  .bandeja{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:90px;background:#ffe9a8;border-radius:20px;padding:12px;margin-bottom:16px;border:4px dashed #f0b93a}
+  .comida{
+    font-size:46px;background:#fff;border-radius:18px;width:84px;height:92px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 0 #e0c27a;transition:transform .12s;user-select:none;
+  }
+  .comida small{font-size:13px;font-weight:700;line-height:1;text-align:center}
+  .comida:hover{transform:scale(1.08)}
+  .comida.sel{outline:5px solid #3d8bfd;transform:scale(1.12) rotate(-4deg)}
+  .mesa{display:grid;grid-template-columns:1fr 200px;gap:16px;align-items:center}
+  @media(max-width:700px){.mesa{grid-template-columns:1fr}}
+  .prato{
+    width:min(420px,88vw);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;
+    background:#fff;border:16px solid #e9eef5;box-shadow:0 10px 0 #c8d0db, inset 0 0 0 6px #f4f7fb;overflow:hidden;
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  }
+  .zona{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .2s;padding:8px;text-align:center}
+  .zona .rot{font-size:14px;font-weight:800;line-height:1.1;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:10px}
+  .zona .dentro{font-size:30px;min-height:34px;display:flex;flex-wrap:wrap;justify-content:center}
+  .z-legume{grid-row:1 / span 2;background:#dff7d6}
+  .z-cereal{background:#fff1cc}
+  .z-proteina{background:#ffe0e0}
+  .zona:hover,.lado:hover{filter:brightness(.95)}
+  .z-feijao-wrap{position:absolute}
+  .lados{display:flex;flex-direction:column;gap:14px}
+  .lado{border-radius:22px;padding:12px;text-align:center;cursor:pointer;min-height:110px}
+  .lado .rot{font-weight:800;font-size:16px}
+  .lado .dentro{font-size:30px;display:flex;flex-wrap:wrap;justify-content:center}
+  .tigela{background:#e8dcff;border:4px solid #b79cff}
+  .feijoes{background:#f3dcc7;border:4px solid #c99a6b}
+  .lixo{background:#eee;border:4px dashed #999}
+  .treme{animation:treme .4s}
+  @keyframes treme{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .brilha{animation:brilha .5s}
+  @keyframes brilha{50%{box-shadow:0 0 0 10px #7be08f}}
+  /* Semáforo */
+  .cartao{width:230px;height:250px;margin:10px auto 20px;background:#fff;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 0 #d6c6e6;animation:gira .5s}
+  @keyframes gira{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+  .cartao .big{font-size:110px;line-height:1}
+  .cartao .nome{font-size:26px;font-weight:800}
+  .semaforo{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .luz{border:none;font-family:inherit;cursor:pointer;width:200px;border-radius:24px;padding:14px 10px;color:#fff;font-weight:800;font-size:19px;line-height:1.15;transition:transform .1s}
+  .luz:hover{transform:scale(1.05)}
+  .luz span{display:block;font-size:14px;font-weight:600}
+  .verde{background:#2fa84f;box-shadow:0 6px 0 #1d7a36}
+  .amarelo{background:#f5b800;box-shadow:0 6px 0 #b38600;color:#3b2a4a}
+  .vermelho{background:#e8505b;box-shadow:0 6px 0 #a8303a}
+  .explica{margin:18px auto 0;max-width:560px;border-radius:20px;padding:14px 18px;font-size:19px;text-align:center;display:none}
+  .explica.ok{background:#dff7d6;border:4px solid #2fa84f;display:block}
+  .explica.erro{background:#ffe0e0;border:4px solid #e8505b;display:block}
+  .barra{height:16px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0 4px}
+  .barra div{height:100%;background:linear-gradient(90deg,#ffc93c,#ff8a5b);width:0;transition:width .3s}
+  /* Fim */
+  .fim{text-align:center}
+  .fim .estrelas{font-size:70px;letter-spacing:8px;margin:8px 0}
+  .fim .estrelas span{display:inline-block;animation:estrela .6s backwards}
+  @keyframes estrela{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+  .acoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#3b2a4a;color:#fff;padding:10px 22px;border-radius:20px;font-size:18px;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+  .toast.on{opacity:1}
+  .confete{position:fixed;width:12px;height:16px;top:-20px;z-index:60;pointer-events:none;animation:cai linear forwards}
+  @keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div id="fundo"></div>
+
+<header>
+  <div class="logo">Turma do <span>Prato Feliz</span></div>
+  <div class="hud">
+    <div class="pill" id="totalEstrelas">⭐ 0 / 9</div>
+    <button class="btn cinza" id="btnSom" onclick="alternaSom()">🔊 Som</button>
+  </div>
+</header>
+
+<!-- MENU -->
+<section class="tela ativa" id="menu">
+  <div class="caixa">
+    <div class="intro">
+      <svg class="mascote" viewBox="0 0 200 220" aria-label="Mascote Maçãzinha">
+        <path d="M100 48 C 98 25, 110 12, 122 8" stroke="#7a4a20" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <ellipse cx="135" cy="30" rx="26" ry="13" fill="#4cc46a" transform="rotate(-25 135 30)"/>
+        <path d="M100 55 C 60 30, 10 55, 18 115 C 25 175, 70 210, 100 195 C 130 210, 175 175, 182 115 C 190 55, 140 30, 100 55 Z" fill="#ef4b4b"/>
+        <ellipse cx="62" cy="90" rx="16" ry="24" fill="#ff8080" opacity=".6"/>
+        <circle cx="75" cy="115" r="14" fill="#fff"/><circle cx="125" cy="115" r="14" fill="#fff"/>
+        <circle cx="78" cy="118" r="7" fill="#3b2a4a"/><circle cx="128" cy="118" r="7" fill="#3b2a4a"/>
+        <circle cx="81" cy="115" r="2.5" fill="#fff"/><circle cx="131" cy="115" r="2.5" fill="#fff"/>
+        <ellipse cx="55" cy="140" rx="11" ry="7" fill="#ff9aa2"/><ellipse cx="145" cy="140" rx="11" ry="7" fill="#ff9aa2"/>
+        <path d="M78 148 Q100 172 122 148" stroke="#3b2a4a" stroke-width="6" fill="#a8303a" stroke-linecap="round"/>
+        <path d="M30 150 Q5 140 8 115" stroke="#ef4b4b" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M170 150 Q198 135 190 105" stroke="#ef4b4b" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="balao">
+        Oi! Eu sou a <b>Maçãzinha</b>. Vamos descobrir quais alimentos dão energia, ajudam a crescer e deixam o corpo forte?
+        Escolha um jogo e ganhe até 3 estrelas em cada um!
+      </div>
+    </div>
+    <div class="cards">
+      <button class="card-jogo c1" onclick="abreChuva()">
+        <div class="ic">🧺</div><h3>Chuva de Alimentos</h3>
+        <p>Pegue as comidas que fazem bem e fuja das guloseimas!</p>
+        <div class="estr" id="est-chuva">☆☆☆</div>
+      </button>
+      <button class="card-jogo c2" onclick="abrePrato()">
+        <div class="ic">🍽️</div><h3>Monte o Prato</h3>
+        <p>Coloque cada alimento no lugar certo do prato.</p>
+        <div class="estr" id="est-prato">☆☆☆</div>
+      </button>
+      <button class="card-jogo c3" onclick="abreSemaforo()">
+        <div class="ic">🚦</div><h3>Semáforo da Comida</h3>
+        <p>Verde, amarelo ou vermelho? Você decide!</p>
+        <div class="estr" id="est-semaforo">☆☆☆</div>
+      </button>
+    </div>
+    <p class="versao">Versão 3</p>
+  </div>
+</section>
+
+<!-- CHUVA -->
+<section class="tela" id="chuva">
+  <div class="topo-jogo">
+    <button class="btn cinza" onclick="voltaMenu()">⬅ Menu</button>
+    <div class="hud">
+      <div class="pill" id="cPontos">Pontos: 0</div>
+      <div class="pill" id="cVidas">❤️❤️❤️</div>
+      <div class="pill" id="cTempo">⏱ 60</div>
+    </div>
+  </div>
+  <button class="btn rosa" id="btnComecar" onclick="iniciaChuva()">▶ COMEÇAR</button>
+  <div id="canvasWrap">
+    <canvas id="tela" width="900" height="520"></canvas>
+    <div class="sobre" id="chuvaInicio" onclick="iniciaChuva()">
+      <h2>Chuva de Alimentos</h2>
+      <p class="sub">Arraste o dedo na tela (ou use o mouse e as setas) para mexer a cesta.</p>
+      <div class="legenda">
+        <div>🍎🥦🥕💧 = +10 pontos</div>
+        <div>🥤🍬🍩 = perde uma vida</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRATO -->
+<section class="tela" id="prato">
+  <div class="topo-jogo">
+    <button class="btn cinza" onclick="voltaMenu()">⬅ Menu</button>
+    <div class="hud">
+      <div class="pill" id="pRodada">Rodada 1 / 3</div>
+      <div class="pill" id="pErros">Erros: 0</div>
+    </div>
+  </div>
+  <div class="caixa">
+    <h2>Monte o Prato</h2>
+    <p class="sub">Toque num alimento e depois toque no lugar certo. Metade do prato é de verduras e legumes!</p>
+    <div class="bandeja" id="bandeja"></div>
+    <div class="mesa">
+      <div class="prato">
+        <div class="zona z-legume" data-g="legume"><div class="rot">Verduras e legumes</div><div class="dentro"></div></div>
+        <div class="zona z-cereal" data-g="cereal"><div class="rot">Arroz, milho e batatas</div><div class="dentro"></div></div>
+        <div class="zona z-proteina" data-g="proteina"><div class="rot">Ovos, carnes e peixes</div><div class="dentro"></div></div>
+      </div>
+      <div class="lados">
+        <div class="lado feijoes" data-g="feijao"><div class="rot">🥣 Feijões e grãos</div><div class="dentro"></div></div>
+        <div class="lado tigela" data-g="fruta"><div class="rot">🍨 Sobremesa: fruta</div><div class="dentro"></div></div>
+        <div class="lado lixo" data-g="fora"><div class="rot">🚫 Fica fora do prato</div><div class="dentro"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEMÁFORO -->
+<section class="tela" id="semaforo">
+  <div class="topo-jogo">
+    <button class="btn cinza" onclick="voltaMenu()">⬅ Menu</button>
+    <div class="hud">
+      <div class="pill" id="sConta">1 / 10</div>
+      <div class="pill" id="sAcertos">Acertos: 0</div>
+    </div>
+  </div>
+  <div class="caixa">
+    <h2>Semáforo da Comida</h2>
+    <div class="barra"><div id="sBarra"></div></div>
+    <div id="sCartao"></div>
+    <div class="semaforo" id="sBotoes">
+      <button class="luz verde" onclick="respondeSem('verde')">🟢 Pode comer todo dia<span>Natural ou quase natural</span></button>
+      <button class="luz amarelo" onclick="respondeSem('amarelo')">🟡 Com moderação<span>Processado, com sal ou açúcar</span></button>
+      <button class="luz vermelho" onclick="respondeSem('vermelho')">🔴 Só de vez em quando<span>Ultraprocessado, de fábrica</span></button>
+    </div>
+    <div class="explica" id="sExplica"></div>
+    <div class="acoes"><button class="btn azul" id="sProx" style="display:none" onclick="proxSem()">Próximo ➜</button></div>
+  </div>
+</section>
+
+<!-- FIM -->
+<section class="tela" id="fim">
+  <div class="caixa fim">
+    <h1 id="fTitulo">Muito bem!</h1>
+    <div class="estrelas" id="fEstrelas"></div>
+    <p class="sub" id="fTexto"></p>
+    <div class="acoes">
+      <button class="btn rosa" id="fDenovo">Jogar de novo</button>
+      <button class="btn" onclick="voltaMenu()">Escolher outro jogo</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== DADOS ===== */
+const ALIMENTOS = [
+  {e:'🍎',n:'Maçã',t:'verde',g:'fruta',d:'Tem fibras que ajudam o intestino a funcionar.'},
+  {e:'🍌',n:'Banana',t:'verde',g:'fruta',d:'Dá energia para correr e brincar.'},
+  {e:'🍇',n:'Uva',t:'verde',g:'fruta',d:'É doce por natureza, sem açúcar adicionado.'},
+  {e:'🍉',n:'Melancia',t:'verde',g:'fruta',d:'Tem muita água e refresca nos dias quentes.'},
+  {e:'🍊',n:'Laranja',t:'verde',g:'fruta',d:'Tem vitamina C, que ajuda a proteger o corpo de doenças.'},
+  {e:'🍓',n:'Morango',t:'verde',g:'fruta',d:'Tem vitamina C e pode ser lanche ou sobremesa.'},
+  {e:'🍍',n:'Abacaxi',t:'verde',g:'fruta',d:'É uma fruta tropical cheia de suco.'},
+  {e:'🥕',n:'Cenoura',t:'verde',g:'legume',d:'Tem vitamina A, que ajuda a enxergar bem.'},
+  {e:'🥦',n:'Brócolis',t:'verde',g:'legume',d:'Tem cálcio e ferro, bons para ossos e sangue.'},
+  {e:'🥬',n:'Alface',t:'verde',g:'legume',d:'Folhas verdes têm fibras e vitaminas.'},
+  {e:'🍅',n:'Tomate',t:'verde',g:'legume',d:'Fica gostoso na salada e no molho caseiro.'},
+  {e:'🥒',n:'Pepino',t:'verde',g:'legume',d:'É leve, crocante e tem muita água.'},
+  {e:'🫑',n:'Pimentão',t:'verde',g:'legume',d:'Pode ser verde, amarelo ou vermelho e tem vitamina C.'},
+  {e:'🍚',n:'Arroz',t:'verde',g:'cereal',d:'Com feijão, forma a dupla mais famosa do Brasil.'},
+  {e:'🥔',n:'Batata',t:'verde',g:'cereal',d:'Cozida ou assada, dá energia.'},
+  {e:'🌽',n:'Milho',t:'verde',g:'cereal',d:'É um cereal. A pamonha e o cuscuz são feitos dele.'},
+  {e:'🍠',n:'Batata-doce',t:'verde',g:'cereal',d:'Dá energia que dura bastante tempo.'},
+  {e:'🫘',n:'Feijão',t:'verde',g:'feijao',d:'Tem ferro e proteína, que ajudam a crescer.'},
+  {e:'🥜',n:'Amendoim',t:'verde',g:'feijao',d:'É uma leguminosa, parente do feijão!'},
+  {e:'🥚',n:'Ovo',t:'verde',g:'proteina',d:'Tem proteína para os músculos.'},
+  {e:'🐟',n:'Peixe',t:'verde',g:'proteina',d:'Tem proteína e gorduras boas para o cérebro.'},
+  {e:'🍗',n:'Frango',t:'verde',g:'proteina',d:'Carne fresca tem proteína para crescer.'},
+  {e:'🥛',n:'Leite',t:'verde',g:null,d:'Tem cálcio para ossos e dentes.'},
+  {e:'💧',n:'Água',t:'verde',g:null,d:'É a melhor bebida para matar a sede.'},
+  {e:'🧀',n:'Queijo',t:'amarelo',g:null,d:'É feito de leite com sal. Tem cálcio, mas também bastante sal e gordura.'},
+  {e:'🥖',n:'Pão francês',t:'amarelo',g:null,d:'É feito de farinha, água, sal e fermento. Pode comer, sem exagero.'},
+  {e:'🥫',n:'Atum em lata',t:'amarelo',g:null,d:'É peixe com sal e óleo, guardado na lata. Melhor com moderação.'},
+  {e:'🥤',n:'Refrigerante',t:'vermelho',g:'fora',d:'Uma lata pode ter mais de 7 colheres de chá de açúcar!'},
+  {e:'🍬',n:'Bala',t:'vermelho',g:'fora',d:'É quase só açúcar e corante, e pode causar cáries.'},
+  {e:'🍭',n:'Pirulito',t:'vermelho',g:'fora',d:'Açúcar puro que gruda nos dentes.'},
+  {e:'🍩',n:'Rosquinha confeitada',t:'vermelho',g:'fora',d:'Tem muito açúcar e gordura.'},
+  {e:'🍪',n:'Biscoito recheado',t:'vermelho',g:'fora',d:'O recheio tem muito açúcar e gordura.'},
+  {e:'🌭',n:'Salsicha',t:'vermelho',g:'fora',d:'Tem muito sal e vários ingredientes de fábrica.'},
+  {e:'🍟',n:'Batata frita de lanchonete',t:'vermelho',g:'fora',d:'Tem muito óleo e sal.'},
+  {e:'🍜',n:'Macarrão instantâneo',t:'vermelho',g:'fora',d:'O tempero de pacotinho tem muito sal.'},
+  {e:'🧃',n:'Suco de caixinha',t:'vermelho',g:'fora',d:'Costuma ter muito açúcar e pouca fruta. Suco natural é melhor!'},
+  {e:'🍫',n:'Chocolate ao leite',t:'vermelho',g:'fora',d:'Gostoso, mas tem muito açúcar. Só de vez em quando.'},
+  {e:'🍔',n:'Hambúrguer de lanchonete',t:'vermelho',g:'fora',d:'Tem muito sal, gordura e ingredientes de fábrica.'}
+];
+const BONS = ALIMENTOS.filter(a=>a.t==='verde');
+const RUINS = ALIMENTOS.filter(a=>a.t==='vermelho');
+
+/* ===== GERAL ===== */
+const estrelas = {chuva:0,prato:0,semaforo:0};
+let somLigado = true, ctxAudio = null;
+
+function som(tipo){
+  if(!somLigado) return;
+  try{
+    ctxAudio = ctxAudio || new (window.AudioContext||window.webkitAudioContext)();
+    const notas = {bom:[660,880],ruim:[300,180],fim:[523,659,784,1046],clique:[500]}[tipo];
+    notas.forEach((f,i)=>{
+      const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+      o.type = tipo==='ruim' ? 'sawtooth' : 'triangle';
+      o.frequency.value = f;
+      const t = ctxAudio.currentTime + i*0.1;
+      g.gain.setValueAtTime(0.18,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+      o.connect(g); g.connect(ctxAudio.destination);
+      o.start(t); o.stop(t+0.2);
+    });
+  }catch(e){}
+}
+function alternaSom(){
+  somLigado = !somLigado;
+  document.getElementById('btnSom').textContent = somLigado ? '🔊 Som' : '🔇 Mudo';
+}
+function mostra(id){
+  document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+  window.scrollTo(0,0);
+}
+function voltaMenu(){ pararChuva(); atualizaMenu(); mostra('menu'); }
+function atualizaMenu(){
+  for(const k in estrelas){
+    document.getElementById('est-'+k).textContent = '★'.repeat(estrelas[k]) + '☆'.repeat(3-estrelas[k]);
+  }
+  const tot = Object.values(estrelas).reduce((a,b)=>a+b,0);
+  document.getElementById('totalEstrelas').textContent = '⭐ '+tot+' / 9';
+}
+function sorteia(arr,n){ return [...arr].sort(()=>Math.random()-0.5).slice(0,n); }
+let toastTimer;
+function aviso(txt){
+  const t = document.getElementById('toast');
+  t.textContent = txt; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('on'),2200);
+}
+function confete(){
+  const cores = ['#e8505b','#2fa84f','#3d8bfd','#ffc93c','#b79cff','#ff8a5b'];
+  for(let i=0;i<70;i++){
+    const c = document.createElement('div');
+    c.className='confete';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = cores[i%cores.length];
+    c.style.animationDuration = (2+Math.random()*2)+'s';
+    c.style.animationDelay = Math.random()*0.6+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  }
+}
+function telaFim(jogo, n, texto, repetir){
+  estrelas[jogo] = Math.max(estrelas[jogo], n);
+  atualizaMenu();
+  const titulos = ['Quase lá!','Bom trabalho!','Muito bem!','Campeão da comida saudável!'];
+  document.getElementById('fTitulo').textContent = titulos[n];
+  document.getElementById('fEstrelas').innerHTML = [0,1,2].map(i=>`<span style="animation-delay:${i*0.25}s">${i<n?'⭐':'☆'}</span>`).join('');
+  let extra = '';
+  if(Object.values(estrelas).every(v=>v===3)) extra = ' Você conseguiu as 9 estrelas!';
+  document.getElementById('fTexto').textContent = texto + extra;
+  document.getElementById('fDenovo').onclick = repetir;
+  mostra('fim');
+  som('fim');
+  if(n>=2) confete();
+}
+
+/* ===== JOGO 1: CHUVA ===== */
+const cv = document.getElementById('tela'), cx = cv.getContext('2d');
+let chuva = null;
+
+function ajustaCanvas(){
+  // celular em pé: tela de jogo mais alta que larga
+  const w = document.getElementById('canvasWrap').clientWidth || window.innerWidth;
+  if(w < 700){ cv.width = 600; cv.height = Math.round(600 * Math.min(1.6, Math.max(1.1, (window.innerHeight - 170) / w))); }
+  else { cv.width = 900; cv.height = 520; }
+}
+function abreChuva(){ mostra('chuva'); ajustaCanvas(); document.getElementById('chuvaInicio').style.display='flex'; document.getElementById('btnComecar').style.display='block'; desenhaCenario(); }
+
+function iniciaChuva(){
+  som('clique');
+  pararChuva();
+  document.getElementById('chuvaInicio').style.display='none';
+  document.getElementById('btnComecar').style.display='none';
+  ajustaCanvas();
+  document.getElementById('canvasWrap').scrollIntoView({behavior:'smooth',block:'end'});
+  chuva = {x:cv.width/2, alvo:cv.width/2, itens:[], textos:[], pontos:0, vidas:3, tempo:60,
+           ultimo:performance.now(), gerador:0, rodando:true, teclas:{}, nuvens:[{x:100,y:70},{x:500,y:50},{x:780,y:100}]};
+  chuva.relogio = setInterval(()=>{
+    chuva.tempo--;
+    document.getElementById('cTempo').textContent = '⏱ '+chuva.tempo;
+    if(chuva.tempo<=0) fimChuva();
+  },1000);
+  atualizaHudChuva();
+  requestAnimationFrame(passoChuva);
+}
+function pararChuva(){ if(chuva){ chuva.rodando=false; clearInterval(chuva.relogio); } }
+function atualizaHudChuva(){
+  document.getElementById('cPontos').textContent = 'Pontos: '+chuva.pontos;
+  document.getElementById('cVidas').textContent = '❤️'.repeat(chuva.vidas) + '🤍'.repeat(3-chuva.vidas);
+  document.getElementById('cTempo').textContent = '⏱ '+chuva.tempo;
+}
+function posCanvas(clientX){
+  const r = cv.getBoundingClientRect();
+  return (clientX - r.left) * cv.width / r.width;
+}
+cv.addEventListener('pointermove',e=>{ if(chuva) chuva.alvo = posCanvas(e.clientX); });
+cv.addEventListener('pointerdown',e=>{ if(chuva) chuva.alvo = posCanvas(e.clientX); });
+window.addEventListener('keydown',e=>{ if(chuva){ chuva.teclas[e.key]=true; if(e.key.startsWith('Arrow')) e.preventDefault(); } });
+window.addEventListener('keyup',e=>{ if(chuva) chuva.teclas[e.key]=false; });
+
+function desenhaCenario(nuvens){
+  cx.clearRect(0,0,cv.width,cv.height);
+  // sol
+  cx.fillStyle='#ffd93b'; cx.beginPath(); cx.arc(cv.width-70,70,40,0,Math.PI*2); cx.fill();
+  // nuvens
+  (nuvens||[{x:100,y:70},{x:500,y:50},{x:780,y:100}]).forEach(n=>{
+    cx.fillStyle='rgba(255,255,255,.9)';
+    [[0,0,26],[28,-10,32],[60,0,24]].forEach(([dx,dy,r])=>{cx.beginPath();cx.arc(n.x+dx,n.y+dy,r,0,Math.PI*2);cx.fill();});
+  });
+  // flores na grama
+  for(let i=0;i<Math.ceil(cv.width/65);i++){
+    cx.font='22px serif'; cx.fillText(i%2?'🌼':'🌷', 30+i*65, cv.height-14);
+  }
+}
+function passoChuva(agora){
+  if(!chuva || !chuva.rodando) return;
+  const dt = Math.min(0.05,(agora-chuva.ultimo)/1000); chuva.ultimo = agora;
+  const dificuldade = 1 + (60-chuva.tempo)/40;
+
+  if(chuva.teclas['ArrowLeft']) chuva.alvo -= 600*dt;
+  if(chuva.teclas['ArrowRight']) chuva.alvo += 600*dt;
+  chuva.alvo = Math.max(50,Math.min(cv.width-50,chuva.alvo));
+  chuva.x += (chuva.alvo-chuva.x)*Math.min(1,dt*14);
+
+  chuva.gerador -= dt;
+  if(chuva.gerador<=0){
+    const ruim = Math.random() < 0.38;
+    const a = ruim ? RUINS[Math.floor(Math.random()*RUINS.length)] : BONS[Math.floor(Math.random()*BONS.length)];
+    chuva.itens.push({a, x:40+Math.random()*(cv.width-80), y:-40, v:(120+Math.random()*90)*dificuldade, r:Math.random()*6, giro:(Math.random()-.5)*3});
+    chuva.gerador = 0.75/dificuldade;
+  }
+  chuva.nuvens.forEach(n=>{ n.x += 15*dt; if(n.x>cv.width+80) n.x=-100; });
+
+  desenhaCenario(chuva.nuvens);
+
+  const yCesta = cv.height-95;
+  for(let i=chuva.itens.length-1;i>=0;i--){
+    const it = chuva.itens[i];
+    it.y += it.v*dt; it.r += it.giro*dt;
+    cx.save(); cx.translate(it.x,it.y); cx.rotate(it.r*0.3);
+    cx.font='46px serif'; cx.textAlign='center'; cx.textBaseline='middle';
+    cx.fillText(it.a.e,0,0); cx.restore();
+
+    if(it.y>yCesta-20 && it.y<yCesta+30 && Math.abs(it.x-chuva.x)<62){
+      chuva.itens.splice(i,1);
+      if(it.a.t==='verde'){
+        chuva.pontos += 10; som('bom');
+        chuva.textos.push({txt:'+10 '+it.a.n, x:it.x, y:yCesta-30, cor:'#1d7a36', vida:1.2});
+        if(Math.random()<0.35) aviso(it.a.e+' '+it.a.d);
+      }else{
+        chuva.vidas--; som('ruim');
+        chuva.textos.push({txt:'Ops! '+it.a.n, x:it.x, y:yCesta-30, cor:'#a8303a', vida:1.4});
+        aviso(it.a.e+' '+it.a.d);
+        document.getElementById('canvasWrap').classList.add('treme');
+        setTimeout(()=>document.getElementById('canvasWrap').classList.remove('treme'),400);
+        if(chuva.vidas<=0){ atualizaHudChuva(); fimChuva(); return; }
+      }
+      atualizaHudChuva();
+    } else if(it.y>cv.height+40){ chuva.itens.splice(i,1); }
+  }
+  // cesta + carinha
+  cx.font='84px serif'; cx.textAlign='center'; cx.textBaseline='middle';
+  cx.fillText('🧺', chuva.x, yCesta+10);
+  cx.font='40px serif'; cx.fillText('😋', chuva.x, yCesta-38);
+
+  for(let i=chuva.textos.length-1;i>=0;i--){
+    const t = chuva.textos[i];
+    t.vida -= dt; t.y -= 50*dt;
+    cx.globalAlpha = Math.max(0,t.vida);
+    cx.font='bold 26px "Baloo 2", sans-serif'; cx.fillStyle=t.cor; cx.strokeStyle='#fff'; cx.lineWidth=5;
+    cx.strokeText(t.txt,t.x,t.y); cx.fillText(t.txt,t.x,t.y);
+    cx.globalAlpha = 1;
+    if(t.vida<=0) chuva.textos.splice(i,1);
+  }
+  requestAnimationFrame(passoChuva);
+}
+function fimChuva(){
+  if(!chuva.rodando) return;
+  pararChuva();
+  const p = chuva.pontos;
+  const n = p>=300?3 : p>=180?2 : p>=80?1 : 0;
+  const motivo = chuva.vidas<=0 ? 'As guloseimas acabaram com suas vidas. ' : 'O tempo acabou! ';
+  setTimeout(()=>telaFim('chuva', n, motivo+'Você fez '+p+' pontos. Com 300 pontos você ganha 3 estrelas.', ()=>{mostra('chuva');iniciaChuva();}), 500);
+}
+
+/* ===== JOGO 2: PRATO ===== */
+let prato = null;
+function abrePrato(){
+  prato = {rodada:1, erros:0, sel:null, restantes:0};
+  mostra('prato');
+  montaRodada();
+}
+function montaRodada(){
+  document.querySelectorAll('#prato .dentro').forEach(d=>d.innerHTML='');
+  const pega = g => ALIMENTOS.filter(a=>a.g===g);
+  const itens = [
+    ...sorteia(pega('legume'),2), ...sorteia(pega('cereal'),1), ...sorteia(pega('proteina'),1),
+    ...sorteia(pega('feijao'),1), ...sorteia(pega('fruta'),1), ...sorteia(pega('fora'),2)
+  ].sort(()=>Math.random()-0.5);
+  const b = document.getElementById('bandeja');
+  b.innerHTML='';
+  itens.forEach(a=>{
+    const el = document.createElement('div');
+    el.className='comida'; el.innerHTML = a.e+'<small>'+a.n+'</small>';
+    el.onclick = ()=>{
+      som('clique');
+      document.querySelectorAll('.comida').forEach(c=>c.classList.remove('sel'));
+      el.classList.add('sel'); prato.sel = {a,el};
+    };
+    b.appendChild(el);
+  });
+  prato.restantes = itens.length;
+  document.getElementById('pRodada').textContent = 'Rodada '+prato.rodada+' / 3';
+  document.getElementById('pErros').textContent = 'Erros: '+prato.erros;
+}
+const nomesGrupo = {legume:'verduras e legumes', cereal:'arroz, milho e batatas', proteina:'ovos, carnes e peixes', feijao:'feijões e grãos', fruta:'sobremesa de fruta', fora:'fora do prato'};
+document.querySelectorAll('#prato [data-g]').forEach(z=>{
+  z.addEventListener('click',()=>{
+    if(!prato || !prato.sel) { aviso('Primeiro toque num alimento da bandeja!'); return; }
+    const {a,el} = prato.sel;
+    if(a.g === z.dataset.g){
+      som('bom');
+      z.querySelector('.dentro').insertAdjacentHTML('beforeend','<span>'+a.e+'</span>');
+      el.remove(); prato.sel=null; prato.restantes--;
+      z.classList.add('brilha'); setTimeout(()=>z.classList.remove('brilha'),500);
+      aviso(a.e+' '+a.d);
+      if(prato.restantes===0){
+        if(prato.rodada<3){ prato.rodada++; setTimeout(()=>{aviso('Prato pronto! Vamos para o próximo.'); montaRodada();},1100); }
+        else setTimeout(fimPrato,1100);
+      }
+    }else{
+      som('ruim'); prato.erros++;
+      document.getElementById('pErros').textContent = 'Erros: '+prato.erros;
+      z.classList.add('treme'); setTimeout(()=>z.classList.remove('treme'),400);
+      aviso(a.e+' '+a.n+' não vai aí. Tente outro lugar!');
+    }
+  });
+});
+function fimPrato(){
+  const e = prato.erros;
+  const n = e<=1?3 : e<=4?2 : e<=8?1 : 0;
+  telaFim('prato', n, 'Você montou 3 pratos com '+e+' erro'+(e===1?'':'s')+'. Lembre: metade do prato com verduras e legumes, e fruta na sobremesa!', abrePrato);
+}
+
+/* ===== JOGO 3: SEMÁFORO ===== */
+let sem = null;
+function abreSemaforo(){
+  const verdes = sorteia(ALIMENTOS.filter(a=>a.t==='verde'),5);
+  const amarelos = sorteia(ALIMENTOS.filter(a=>a.t==='amarelo'),2);
+  const vermelhos = sorteia(RUINS,3);
+  sem = {lista:[...verdes,...amarelos,...vermelhos].sort(()=>Math.random()-0.5), i:0, acertos:0, respondeu:false};
+  mostra('semaforo');
+  mostraCartao();
+}
+function mostraCartao(){
+  const a = sem.lista[sem.i];
+  sem.respondeu = false;
+  document.getElementById('sCartao').innerHTML = `<div class="cartao"><div class="big">${a.e}</div><div class="nome">${a.n}</div></div>`;
+  document.getElementById('sConta').textContent = (sem.i+1)+' / 10';
+  document.getElementById('sAcertos').textContent = 'Acertos: '+sem.acertos;
+  document.getElementById('sBarra').style.width = (sem.i*10)+'%';
+  document.getElementById('sExplica').className='explica';
+  document.getElementById('sProx').style.display='none';
+  document.getElementById('sBotoes').style.display='flex';
+}
+const nomesLuz = {verde:'🟢 verde', amarelo:'🟡 amarelo', vermelho:'🔴 vermelho'};
+function respondeSem(cor){
+  if(sem.respondeu) return;
+  sem.respondeu = true;
+  const a = sem.lista[sem.i];
+  const ex = document.getElementById('sExplica');
+  if(cor===a.t){
+    sem.acertos++; som('bom');
+    ex.className='explica ok';
+    ex.innerHTML = '<b>Acertou!</b> '+a.n+' é '+nomesLuz[a.t]+'. '+a.d;
+  }else{
+    som('ruim');
+    ex.className='explica erro';
+    ex.innerHTML = '<b>Não foi dessa vez.</b> '+a.n+' é '+nomesLuz[a.t]+'. '+a.d;
+  }
+  document.getElementById('sAcertos').textContent = 'Acertos: '+sem.acertos;
+  document.getElementById('sBotoes').style.display='none';
+  const p = document.getElementById('sProx');
+  p.style.display='inline-block';
+  p.textContent = sem.i===9 ? 'Ver resultado ➜' : 'Próximo ➜';
+}
+function proxSem(){
+  som('clique');
+  sem.i++;
+  if(sem.i>=10){
+    document.getElementById('sBarra').style.width='100%';
+    const c = sem.acertos;
+    const n = c>=9?3 : c>=7?2 : c>=5?1 : 0;
+    telaFim('semaforo', n, 'Você acertou '+c+' de 10. Comida verde pode estar no prato todo dia; vermelha, só de vez em quando.', abreSemaforo);
+  } else mostraCartao();
+}
+
+/* ===== FUNDO DECORATIVO ===== */
+(function(){
+  const f = document.getElementById('fundo');
+  ['🍎','🥕','🍌','🥦','🍇','🍓','🌽','🍉','🥑','🍊'].forEach((e,i)=>{
+    const s = document.createElement('div');
+    s.className='bg-food'; s.textContent=e;
+    s.style.left = (i*10+Math.random()*6)+'vw';
+    s.style.top = (Math.random()*90)+'vh';
+    s.style.animationDelay = (Math.random()*5)+'s';
+    f.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
